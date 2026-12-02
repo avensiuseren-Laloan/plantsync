@@ -3,13 +3,19 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#073763">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0b3b63">
+
   <title>PLANTSYNC | Integrated Plant Management System</title>
+
   <style>
-    * { box-sizing: border-box; }
-    body {
+    * {
+      box-sizing: border-box;
       margin: 0;
+      padding: 0;
+    }
+
+    body {
       min-height: 100vh;
       font-family: Arial, sans-serif;
       background: #eef4f9;
@@ -19,76 +25,203 @@
       justify-content: center;
       padding: 24px;
     }
+
     .card {
       width: 100%;
-      max-width: 560px;
-      background: white;
-      border-radius: 20px;
-      padding: 42px 28px;
+      max-width: 620px;
+      background: #ffffff;
+      border-radius: 22px;
+      padding: 42px 30px;
       text-align: center;
-      box-shadow: 0 12px 35px rgba(7, 55, 99, .12);
+      box-shadow: 0 15px 45px rgba(20, 55, 85, 0.12);
     }
+
     .logo {
       width: 76px;
       height: 76px;
       margin: 0 auto 20px;
-      border-radius: 18px;
-      background: #073763;
+      background: #0b3b63;
       color: white;
-      display: grid;
-      place-items: center;
-      font-size: 34px;
+      border-radius: 19px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 36px;
       font-weight: bold;
     }
+
     h1 {
-      margin: 0;
-      color: #073763;
       font-size: 30px;
       letter-spacing: 2px;
+      color: #0b3b63;
+      margin-bottom: 10px;
     }
+
     .subtitle {
-      margin: 10px 0 28px;
-      color: #607990;
+      color: #66839d;
       font-size: 13px;
-      line-height: 1.6;
+      letter-spacing: 0.5px;
+      margin-bottom: 28px;
     }
+
     .status {
       display: inline-block;
-      padding: 9px 16px;
+      background: #e4f5ec;
+      color: #087443;
+      padding: 10px 19px;
       border-radius: 30px;
-      background: #e5f5ec;
-      color: #187044;
       font-size: 12px;
       font-weight: bold;
+      margin-bottom: 26px;
     }
-    .message {
-      margin-top: 25px;
-      font-size: 13px;
+
+    .description {
+      color: #617b94;
       line-height: 1.7;
-      color: #607990;
+      font-size: 14px;
+      margin-bottom: 26px;
     }
-    footer {
-      margin-top: 35px;
+
+    .test-button {
+      background: #0b3b63;
+      color: white;
+      border: none;
+      border-radius: 9px;
+      padding: 13px 24px;
+      font-size: 13px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .test-button:hover {
+      background: #14517e;
+    }
+
+    .test-button:disabled {
+      opacity: 0.6;
+      cursor: wait;
+    }
+
+    .result {
+      margin-top: 18px;
+      padding: 12px;
+      border-radius: 8px;
+      background: #f2f5f8;
+      color: #52697e;
+      font-size: 12px;
+      line-height: 1.6;
+      overflow-wrap: anywhere;
+    }
+
+    .footer {
+      margin-top: 32px;
+      color: #91a4b5;
       font-size: 11px;
-      color: #91a3b4;
+    }
+
+    @media (max-width: 480px) {
+      .card {
+        padding: 35px 22px;
+      }
+
+      h1 {
+        font-size: 25px;
+      }
     }
   </style>
 </head>
+
 <body>
+
   <main class="card">
+
     <div class="logo">P</div>
+
     <h1>PLANTSYNC</h1>
+
     <p class="subtitle">
       INTEGRATED PLANT MANAGEMENT SYSTEM
     </p>
-    <span class="status">SYSTEM INITIALIZATION</span>
-    <p class="message">
+
+    <div class="status">
+      SYSTEM INITIALIZATION
+    </div>
+
+    <p class="description">
       Plant Maintenance Planning, Daily Shift Reporting,
       and Plant Operations Monitoring.
       <br><br>
       PLANTSYNC is being prepared.
     </p>
-    <footer>PT TRIAGUNG JAYA ABADI</footer>
+
+    <button
+      type="button"
+      class="test-button"
+      id="testApi">
+      TEST CONNECTION API
+    </button>
+
+    <div class="result" id="apiResult">
+      API belum diuji.
+    </div>
+
+    <div class="footer">
+      PT TRIAGUNG JAYA ABADI
+    </div>
+
   </main>
+
+  <script>
+    const API_URL =
+      "https://script.google.com/macros/s/AKfycbwt0HFw9r3-VDkXVTSPHBdJBdF1QP0YvFje0j47YIeSkpFIK_CWw1-mt3hsTUO4cbZg/exec";
+
+    const testButton = document.getElementById("testApi");
+    const apiResult = document.getElementById("apiResult");
+
+    testButton.addEventListener("click", async function () {
+
+      testButton.disabled = true;
+      apiResult.textContent = "Menghubungkan ke PLANTSYNC API...";
+
+      try {
+
+        const response = await fetch(API_URL, {
+          method: "POST",
+          headers: {
+            "Content-Type": "text/plain;charset=utf-8"
+          },
+          body: JSON.stringify({
+            action: "ping"
+          })
+        });
+
+        if (!response.ok) {
+          throw new Error("HTTP Error: " + response.status);
+        }
+
+        const data = await response.json();
+
+        if (data.success) {
+          apiResult.textContent =
+            "CONNECTION SUCCESS: " + data.message;
+          apiResult.style.color = "#087443";
+        } else {
+          throw new Error(data.message || "API gagal");
+        }
+
+      } catch (error) {
+
+        apiResult.textContent =
+          "CONNECTION FAILED: " + error.message;
+
+        apiResult.style.color = "#c0392b";
+
+      } finally {
+        testButton.disabled = false;
+      }
+
+    });
+  </script>
+
 </body>
 </html>
