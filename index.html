@@ -1885,12 +1885,6 @@
         unitForm.insertBefore(reuseButton, unitForm.firstChild);
 
         reuseButton.addEventListener('click', function() {
-          const confirmed = window.confirm(
-            'Ambil laporan terakhir untuk unit ' + item.unit +
-            '? Kolom penginputan unit ini akan diisi ulang dan isian yang sudah Anda ketik dapat tertimpa.'
-          );
-          if (!confirmed) return;
-
           reuseButton.disabled = true;
           reuseButton.textContent = 'MENGAMBIL LAPORAN TERAKHIR...';
           feedback.style.display = 'block';
