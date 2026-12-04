@@ -1174,6 +1174,63 @@
 </div>
 
 <script>
+/* PLANTSYNC GitHub Pages bridge: kompatibilitas google.script.run melalui Apps Script API */
+(function () {
+  'use strict';
+  const PLANTSYNC_API_URL = 'https://script.google.com/macros/s/AKfycbwt0HFw9r3-VDkXVTSPHBdJBdF1QP0YvFje0j47YIeSkpFIK_CWw1-mt3hsTUO4cbZg/exec';
+  async function callApi(method, args) {
+    let data = {};
+    switch (method) {
+      case 'getForemanList': break;
+      case 'getAssignments': data = args[0] || {}; break;
+      case 'submitReports': data = { form: args[0] || {} }; break;
+      case 'getHistoricalReports': data = { filters: args[0] || {}, auth: {
+        name: (typeof currentForeman !== 'undefined' ? currentForeman : ''),
+        pin: (typeof currentPin !== 'undefined' ? currentPin : ''),
+        hoToken: (typeof hoSessionToken !== 'undefined' ? hoSessionToken : '')
+      }}; break;
+      case 'getPlantImages': break;
+      case 'authenticateHoUser': data = { username: args[0], pin: args[1] }; break;
+      case 'getHoDashboard': data = { token: args[0], filters: args[1] || {} }; break;
+      case 'logoutHoUser': data = { token: args[0] }; break;
+      default: throw new Error('Fungsi tidak tersedia pada PLANTSYNC API: ' + method);
+    }
+    const response = await fetch(PLANTSYNC_API_URL, {
+      method: 'POST', mode: 'cors', redirect: 'follow',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action: method, data: data })
+    });
+    const payload = await response.json();
+    if (!payload.success) throw new Error(payload.error || 'Permintaan API gagal.');
+    return payload.data;
+  }
+  const run = new Proxy({}, {
+    get: function (_target, prop) {
+      if (prop === 'withSuccessHandler' || prop === 'withFailureHandler') {
+        return function (fn) { handlers[prop] = fn; return run; };
+      }
+      if (typeof prop === 'symbol') return undefined;
+      return function () {
+        const method = String(prop), args = Array.from(arguments), current = handlers;
+        handlers = { withSuccessHandler: null, withFailureHandler: null };
+        callApi(method, args).then(function (result) {
+          if (typeof current.withSuccessHandler === 'function') current.withSuccessHandler(result);
+        }).catch(function (error) {
+          console.error('PLANTSYNC API:', error);
+          if (typeof current.withFailureHandler === 'function') current.withFailureHandler(error);
+          else alert(error.message || 'Koneksi API bermasalah.');
+        });
+      };
+    }
+  });
+  let handlers = { withSuccessHandler: null, withFailureHandler: null };
+  window.google = window.google || {};
+  window.google.script = window.google.script || {};
+  window.google.script.run = run;
+})();
+</script>
+
+<script>
   let currentForeman = '';
   let currentPin = '';
   let currentAssignments = [];
@@ -2007,61 +2064,6 @@
   </div>
 </div>
 
-<script>
-/* PLANTSYNC GitHub Pages bridge: kompatibilitas google.script.run melalui Apps Script API */
-(function () {
-  'use strict';
-  const PLANTSYNC_API_URL = 'https://script.google.com/macros/s/AKfycbwt0HFw9r3-VDkXVTSPHBdJBdF1QP0YvFje0j47YIeSkpFIK_CWw1-mt3hsTUO4cbZg/exec';
-  async function callApi(method, args) {
-    let data = {};
-    switch (method) {
-      case 'getForemanList': break;
-      case 'getAssignments': data = args[0] || {}; break;
-      case 'submitReports': data = { form: args[0] || {} }; break;
-      case 'getHistoricalReports': data = { filters: args[0] || {}, auth: {
-        name: (typeof currentForeman !== 'undefined' ? currentForeman : ''),
-        pin: (typeof currentPin !== 'undefined' ? currentPin : ''),
-        hoToken: (typeof hoSessionToken !== 'undefined' ? hoSessionToken : '')
-      }}; break;
-      case 'getPlantImages': break;
-      case 'authenticateHoUser': data = { username: args[0], pin: args[1] }; break;
-      case 'getHoDashboard': data = { token: args[0], filters: args[1] || {} }; break;
-      case 'logoutHoUser': data = { token: args[0] }; break;
-      default: throw new Error('Fungsi tidak tersedia pada PLANTSYNC API: ' + method);
-    }
-    const response = await fetch(PLANTSYNC_API_URL, {
-      method: 'POST', mode: 'cors', redirect: 'follow',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ action: method, data: data })
-    });
-    const payload = await response.json();
-    if (!payload.success) throw new Error(payload.error || 'Permintaan API gagal.');
-    return payload.data;
-  }
-  const run = new Proxy({}, {
-    get: function (_target, prop) {
-      if (prop === 'withSuccessHandler' || prop === 'withFailureHandler') {
-        return function (fn) { handlers[prop] = fn; return run; };
-      }
-      if (typeof prop === 'symbol') return undefined;
-      return function () {
-        const method = String(prop), args = Array.from(arguments), current = handlers;
-        handlers = { withSuccessHandler: null, withFailureHandler: null };
-        callApi(method, args).then(function (result) {
-          if (typeof current.withSuccessHandler === 'function') current.withSuccessHandler(result);
-        }).catch(function (error) {
-          console.error('PLANTSYNC API:', error);
-          if (typeof current.withFailureHandler === 'function') current.withFailureHandler(error);
-          else alert(error.message || 'Koneksi API bermasalah.');
-        });
-      };
-    }
-  });
-  let handlers = { withSuccessHandler: null, withFailureHandler: null };
-  window.google = window.google || {};
-  window.google.script = window.google.script || {};
-  window.google.script.run = run;
-})();
-</script>
+
 </body>
 </html>
