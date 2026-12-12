@@ -1827,15 +1827,11 @@
             <small>Centang jika unit memiliki jadwal service hari ini.</small>
           </div>
         </div>
+        <div id="serviceFields_${index}" class="form-grid" style="display:none;margin-top:12px">
+          <div class="field"><label>Action Today</label><textarea id="action_${index}" placeholder="Pekerjaan service yang dilakukan hari ini"></textarea></div>
+          <div class="field"><label>Status Unit</label><input id="unitstatus_${index}" type="text" placeholder="Contoh: RFU / Breakdown / On Progress"></div>
+        </div>
         <div class="form-grid" style="margin-top:12px">
-          <div class="field">
-            <label>Status Unit</label>
-            <select id="unitstatus_${index}">
-              <option value="">Pilih Status Unit</option>
-              <option value="RFU">RFU</option>
-              <option value="Breakdown">Breakdown</option>
-            </select>
-          </div>
           <div class="field"><label>Backlog / Temuan</label><textarea id="backlog_${index}" placeholder="Catat temuan atau pekerjaan backlog unit"></textarea></div>
           <div class="field"><label>Catatan</label><textarea id="note_${index}" placeholder="Catatan tambahan"></textarea></div>
         </div>
@@ -1953,6 +1949,12 @@
         });
       }
 
+      if (isDarwin) {
+        const serviceCheck = document.getElementById('service_' + index);
+        serviceCheck.addEventListener('change', function() {
+          document.getElementById('serviceFields_' + index).style.display = this.checked ? 'grid' : 'none';
+        });
+      }
     });
   }
 
@@ -1969,10 +1971,16 @@
         const inspectionDone = document.getElementById('inspection_' + i).checked;
         const greasingDone = document.getElementById('greasing_' + i).checked;
         const serviceScheduled = document.getElementById('service_' + i).checked;
-        action = '';
-        unitStatus = document.getElementById('unitstatus_' + i).value;
+        action = serviceScheduled ? document.getElementById('action_' + i).value.trim() : '';
+        unitStatus = serviceScheduled ? document.getElementById('unitstatus_' + i).value.trim() : '';
         backlog = document.getElementById('backlog_' + i).value.trim();
         note = document.getElementById('note_' + i).value.trim();
+
+        if (serviceScheduled && (!action || !unitStatus)) {
+          showMessage('submitMessage','Action Today dan Status Unit wajib diisi untuk unit ' + item.unit + '.','error');
+          if (!action) document.getElementById('action_' + i).focus(); else document.getElementById('unitstatus_' + i).focus();
+          return;
+        }
 
         const activities = [];
         if (inspectionDone) activities.push('Periodical Inspection');
