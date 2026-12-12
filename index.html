@@ -915,7 +915,6 @@
   }
 }
 
-
 /* PLANTSYNC Foreman modules */
 .foreman-module-panel{max-width:1100px;margin:0 auto}
 .module-subtitle{font-size:12px;color:#668097;margin-top:5px}
@@ -941,6 +940,7 @@
 .module-progress>span{display:block;height:100%;background:#16865b;border-radius:99px}
 .module-risk{display:inline-block;padding:4px 8px;border-radius:99px;background:#fff1d9;color:#8a5a00;font-size:10px;font-weight:800}
 @media(max-width:640px){.module-form-grid{grid-template-columns:1fr}.module-full{grid-column:auto}.module-target-inputs{grid-template-columns:1fr 1fr}.module-actions>*{flex:1 1 100%}.module-table{font-size:11px}}
+
 
 </style>
 </head>
@@ -1095,6 +1095,7 @@
       <div id="targetsMessage" class="message" aria-live="polite"></div>
     </div>
   </div>
+
 
   <!-- INPUT LOGIN -->
   <div id="loginPanel" class="login-screen">
@@ -1846,7 +1847,6 @@
     loadHoDashboard();
   }
 
-
   // ===== FOREMAN MODULES =====
   function foremanAuthPayload(extra) {
     return Object.assign({name:currentForeman,pin:currentPin}, extra || {});
@@ -1971,9 +1971,16 @@
         </div>
         <div id="serviceFields_${index}" class="form-grid" style="display:none;margin-top:12px">
           <div class="field"><label>Action Today</label><textarea id="action_${index}" placeholder="Pekerjaan service yang dilakukan hari ini"></textarea></div>
-          <div class="field"><label>Status Unit</label><input id="unitstatus_${index}" type="text" placeholder="Contoh: RFU / Breakdown / On Progress"></div>
         </div>
         <div class="form-grid" style="margin-top:12px">
+          <div class="field">
+            <label>Status Unit</label>
+            <select id="unitstatus_${index}">
+              <option value="">Pilih Status Unit</option>
+              <option value="RFU">RFU</option>
+              <option value="Breakdown">Breakdown</option>
+            </select>
+          </div>
           <div class="field"><label>Backlog / Temuan</label><textarea id="backlog_${index}" placeholder="Catat temuan atau pekerjaan backlog unit"></textarea></div>
           <div class="field"><label>Catatan</label><textarea id="note_${index}" placeholder="Catatan tambahan"></textarea></div>
         </div>
@@ -2006,12 +2013,20 @@
             <div class="unit-number">${escapeHtml(item.unit)}</div>
             <div class="unit-shift">SHIFT ${escapeHtml(item.shift)}</div>
             ${isDarwin
-              ? `<div class="problem-title">PROBLEM IDENTIFY</div><div class="problem-text">Pilih aktivitas di samping</div>`
+              ? `<div class="problem-title">MAINTENANCE ACTIVITY</div>
+   <div class="problem-text">${escapeHtml(item.problem || '-')}</div>`
               : `<div class="problem-title">PROBLEM IDENTIFY (DAPAT DIEDIT) *</div><textarea id="problem_${index}" class="problem-edit" required placeholder="Masukkan atau perbaiki problem identify unit...">${escapeHtml(item.problem || '')}</textarea>`}
           </div>
           ${isDarwin ? scheduleFieldsHtml(index) : generalFieldsHtml(index)}
         </div>`;
       container.appendChild(card);
+
+      if (isDarwin) {
+        const serviceCheck = document.getElementById('service_' + index);
+        serviceCheck.addEventListener('change', function() {
+          document.getElementById('serviceFields_' + index).style.display = this.checked ? 'grid' : 'none';
+        });
+      }
 
       // Tombol untuk menyalin laporan terakhir dari unit yang sama.
       const unitForm = card.querySelector('.unit-form');
@@ -2091,12 +2106,6 @@
         });
       }
 
-      if (isDarwin) {
-        const serviceCheck = document.getElementById('service_' + index);
-        serviceCheck.addEventListener('change', function() {
-          document.getElementById('serviceFields_' + index).style.display = this.checked ? 'grid' : 'none';
-        });
-      }
     });
   }
 
@@ -2115,14 +2124,13 @@
         const serviceScheduled = document.getElementById('service_' + i).checked;
         action = serviceScheduled ? document.getElementById('action_' + i).value.trim() : '';
         unitStatus = serviceScheduled ? document.getElementById('unitstatus_' + i).value.trim() : '';
-        backlog = document.getElementById('backlog_' + i).value.trim();
-        note = document.getElementById('note_' + i).value.trim();
-
         if (serviceScheduled && (!action || !unitStatus)) {
           showMessage('submitMessage','Action Today dan Status Unit wajib diisi untuk unit ' + item.unit + '.','error');
           if (!action) document.getElementById('action_' + i).focus(); else document.getElementById('unitstatus_' + i).focus();
           return;
         }
+        backlog = document.getElementById('backlog_' + i).value.trim();
+        note = document.getElementById('note_' + i).value.trim();
 
         const activities = [];
         if (inspectionDone) activities.push('Periodical Inspection');
