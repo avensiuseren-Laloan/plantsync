@@ -1868,8 +1868,7 @@
             <div class="unit-number">${escapeHtml(item.unit)}</div>
             <div class="unit-shift">SHIFT ${escapeHtml(item.shift)}</div>
             ${isDarwin
-              ? `<div class="problem-title">MAINTENANCE ACTIVITY</div>
-   <div class="problem-text">${escapeHtml(item.problem || '-')}</div>`
+              ? `<div class="problem-title">PROBLEM IDENTIFY</div><div class="problem-text">Pilih aktivitas di samping</div>`
               : `<div class="problem-title">PROBLEM IDENTIFY (DAPAT DIEDIT) *</div><textarea id="problem_${index}" class="problem-edit" required placeholder="Masukkan atau perbaiki problem identify unit...">${escapeHtml(item.problem || '')}</textarea>`}
           </div>
           ${isDarwin ? scheduleFieldsHtml(index) : generalFieldsHtml(index)}
