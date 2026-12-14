@@ -943,7 +943,7 @@
 
 
 
-.team-member-name{cursor:pointer;color:#07558a;text-decoration:underline;text-decoration-color:rgba(7,85,138,.35);text-underline-offset:3px}
+.team-member-name{cursor:pointer;user-select:none;-webkit-user-select:none;color:#07558a;text-decoration:underline;text-decoration-color:rgba(7,85,138,.35);text-underline-offset:3px}
 .team-member-name:hover{color:#0b76bd}
 .team-detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .team-detail-item{padding:12px 14px;border:1px solid #e2eaf1;border-radius:10px;background:#f7fafc;min-width:0}
@@ -1891,13 +1891,13 @@
   }
   function openTeamMemberDetail(index){
     const m=teamMemberRows[index]; if(!m)return;
-    const fields=[['ID Karyawan',m.employeeId],['Nama Anggota',m.name],['Jabatan',m.position],['Section',m.section||currentSection],['No. HP',m.phone],['Catatan',m.notes],['Tanggal Join',m.joinDate],['Masa Kerja',m.tenure],['Shift',m.shift],['Total Jam Kerja by WO',m.woHours],['Total Izin',m.leaveCount],['Total Alfa',m.absentCount],['Total Sakit',m.sickCount]];
+    const fields=[['ID Karyawan',m.employeeId],['Nama Anggota',m.name],['Jabatan',m.position],['Section',m.section||currentSection],['No. HP',m.phone],['Catatan',m.notes],['Tanggal Join',m.joinDate],['Masa Kerja',m.tenure],['Shift',m.shift],['Total Jam Kerja by WO',m.totalWoHours],['Total Izin',m.totalLeave],['Total Alfa',m.totalAbsent],['Total Sakit',m.totalSick]];
     document.getElementById('teamDetailTitle').textContent=m.name||'DETAIL KARYAWAN';
     document.getElementById('teamDetailSubtitle').textContent=(m.position||'-')+' · '+(m.section||currentSection||'-');
     document.getElementById('teamDetailContent').innerHTML='<div class="team-detail-grid">'+fields.map(function(f){return '<div class="team-detail-item"><span>'+escapeHtml(f[0])+'</span><strong>'+escapeHtml(f[1]===undefined||f[1]===null||f[1]===''?'-':f[1])+'</strong></div>';}).join('')+'</div>';
-    document.getElementById('teamDetailModal').classList.add('show');
+    document.getElementById('teamDetailModal').classList.add('open');
   }
-  function closeTeamMemberDetail(){document.getElementById('teamDetailModal').classList.remove('show');}
+  function closeTeamMemberDetail(){document.getElementById('teamDetailModal').classList.remove('open');}
   window.openTeamMemberDetail=openTeamMemberDetail;
   window.closeTeamMemberDetail=closeTeamMemberDetail;
   function openTargetsModule(){if(!currentForeman){showPage('loginPanel');return;}document.getElementById('targetsWelcome').textContent=currentForeman+' · '+(currentSection||'');showPage('targetsPanel');loadDailyTargets();}
