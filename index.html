@@ -1886,7 +1886,7 @@
       const rows=(result&&result.members)||[]; teamMemberRows=rows;
       document.getElementById('teamSummary').textContent='Section: '+((result&&result.section)||currentSection||'-')+' · Total anggota aktif: '+rows.length;
       if(!rows.length){document.getElementById('teamList').innerHTML='<div class="empty-state">Belum ada anggota aktif yang terdaftar untuk Foreman ini. Hubungi Coordinator untuk melengkapi sheet TEAM MEMBERS.</div>';return;}
-      document.getElementById('teamList').innerHTML='<div class="module-table-wrap"><table class="module-table"><thead><tr><th style="width:65px">No.</th><th>Nama Anggota</th><th>Jabatan</th></tr></thead><tbody>'+rows.map((m,i)=>'<tr><td>'+(i+1)+'</td><td><strong class="team-member-name" title="Klik dua kali untuk melihat detail" ondblclick="openTeamMemberDetail('+i+')">'+escapeHtml(m.name||'-')+'</strong></td><td>'+escapeHtml(m.position||'-')+'</td></tr>').join('')+'</tbody></table></div>';
+      document.getElementById('teamList').innerHTML='<div class="module-table-wrap"><table class="module-table"><thead><tr><th style="width:65px">No.</th><th>Nama Anggota</th><th>Jabatan</th></tr></thead><tbody>'+rows.map((m,i)=>'<tr><td>'+(i+1)+'</td><td><strong class="team-member-name" data-member-index="'+i+'" title="Klik dua kali untuk melihat detail">'+escapeHtml(m.name||'-')+'</strong></td><td>'+escapeHtml(m.position||'-')+'</td></tr>').join('')+'</tbody></table></div>';
     }).withFailureHandler(function(e){document.getElementById('teamList').innerHTML='<div class="empty-state">'+escapeHtml(e.message||'Gagal memuat anggota tim.')+'</div>';}).getForemanTeam(foremanAuthPayload());
   }
   function openTeamMemberDetail(index){
@@ -1898,6 +1898,19 @@
     document.getElementById('teamDetailModal').classList.add('open');
   }
   function closeTeamMemberDetail(){document.getElementById('teamDetailModal').classList.remove('open');}
+  // Event delegation: menangani double-click meskipun daftar dirender ulang.
+  (function bindTeamMemberDoubleClick(){
+    const list = document.getElementById('teamList');
+    if (!list || list.dataset.detailDblClickBound === '1') return;
+    list.dataset.detailDblClickBound = '1';
+    list.addEventListener('dblclick', function(event){
+      const target = event.target.closest('.team-member-name[data-member-index]');
+      if (!target || !list.contains(target)) return;
+      event.preventDefault();
+      event.stopPropagation();
+      openTeamMemberDetail(Number(target.getAttribute('data-member-index')));
+    });
+  })();
   window.openTeamMemberDetail=openTeamMemberDetail;
   window.closeTeamMemberDetail=closeTeamMemberDetail;
   function openTargetsModule(){if(!currentForeman){showPage('loginPanel');return;}document.getElementById('targetsWelcome').textContent=currentForeman+' · '+(currentSection||'');showPage('targetsPanel');loadDailyTargets();}
